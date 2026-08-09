@@ -1,0 +1,213 @@
+1. 
+#include <stdio.h>
+
+void printBinary(int n) {
+    unsigned int x = n & 0xFF;
+
+    for (int i = 7; i >= 0; i--)
+        printf("%d", (x >> i) & 1);
+}
+
+int main() {
+    int a, b, result, wrapped;
+
+    printf("Enter two 8-bit signed integers: ");
+    scanf("%d %d", &a, &b);
+
+    if (a < -128 || a > 127 || b < -128 || b > 127) {
+        printf("Invalid input! Range is -128 to 127.\n");
+        return 0;
+    }
+
+    result = a + b;
+    wrapped = result & 0xFF;
+
+    printf("\nA = %d = ", a);
+    printBinary(a);
+
+    printf("\nB = %d = ", b);
+    printBinary(b);
+
+    if (result > 127 || result < -128) {
+        printf("\n\nOverflow detected!");
+        printf("\nActual result = %d", result);
+
+        if (wrapped >= 128)
+            wrapped -= 256;
+
+        printf("\n8-bit result = %d\n", wrapped);
+    } else {
+        printf("\n\nNo overflow.");
+        printf("\nResult = %d\n", result);
+    }
+
+    return 0;
+}
+2.
+#include <stdio.h>
+
+int main() {
+    int A, B, carry = 0;
+    int sum = 0;
+    int P[8], G[8], C[9];
+
+    printf("Enter two 8-bit unsigned integers: ");
+    scanf("%d %d", &A, &B);
+
+    if (A < 0 || A > 255 || B < 0 || B > 255) {
+        printf("Invalid input! Range is 0 to 255.\n");
+        return 0;
+    }
+
+    C[0] = 0;
+
+    for (int i = 0; i < 8; i++) {
+        int a = (A >> i) & 1;
+        int b = (B >> i) & 1;
+
+        P[i] = a ^ b;
+        G[i] = a & b;
+
+        C[i + 1] = G[i] | (P[i] & C[i]);
+
+        sum |= (P[i] ^ C[i]) << i;
+    }
+
+    printf("\nSum = %d\n", sum);
+    printf("Carry out = %d\n", C[8]);
+
+    printf("\nRipple Carry Adder:\n");
+    printf("Worst-case delay = 8 carry stages\n");
+
+    printf("\nCarry Look-Ahead Adder:\n");
+    printf("Carry is calculated in parallel.\n");
+    printf("Estimated delay = 2 logic levels\n");
+
+    return 0;
+}
+3.
+#include <stdio.h>
+
+int arithmeticShift(int x) {
+    if (x >= 0)
+        return x / 2;
+    return (x - 1) / 2;
+}
+
+int main() {
+    int M, Q;
+    int A = 0;
+    int Q_1 = 0;
+
+    printf("Enter multiplicand and multiplier: ");
+    scanf("%d %d", &M, &Q);
+
+    if (M < -128 || M > 127 || Q < -128 || Q > 127) {
+        printf("Invalid input! Range is -128 to 127.\n");
+        return 0;
+    }
+
+    for (int i = 0; i < 8; i++) {
+
+        int Q0 = Q & 1;
+
+        if (Q0 == 1 && Q_1 == 0)
+            A = A - M;
+        else if (Q0 == 0 && Q_1 == 1)
+            A = A + M;
+
+        Q_1 = Q0;
+
+        unsigned int temp = Q & 0xFF;
+        temp >>= 1;
+
+        if (A & 1)
+            temp |= 0x80;
+
+        Q = temp;
+        A = arithmeticShift(A);
+    }
+
+    int product = A * 256 + (Q & 0xFF);
+
+    printf("\nProduct = %d\n", product);
+
+    return 0;
+}
+4.
+#include <stdio.h>
+
+int main() {
+    int dividend, divisor;
+    int A = 0;
+    unsigned int Q, M;
+
+    printf("Enter dividend and divisor: ");
+    scanf("%d %d", &dividend, &divisor);
+
+    if (dividend < 0 || dividend > 255 || divisor <= 0 || divisor > 255) {
+        printf("Invalid input!\n");
+        return 0;
+    }
+
+    Q = dividend;
+    M = divisor;
+
+    for (int i = 0; i < 8; i++) {
+
+        A = (A << 1) | ((Q >> 7) & 1);
+        Q = (Q << 1) & 0xFF;
+
+        if (A >= 0)
+            A = A - M;
+        else
+            A = A + M;
+
+        if (A >= 0)
+            Q = Q | 1;
+        else
+            Q = Q & 0xFE;
+    }
+
+    if (A < 0)
+        A = A + M;
+
+    printf("\nQuotient = %u", Q);
+    printf("\nRemainder = %d\n", A);
+
+    return 0;
+}
+5. 
+#include <stdio.h>
+#include <float.h>
+
+int main() {
+    double a, b;
+    float fa, fb, floatResult;
+    double doubleResult;
+
+    printf("Enter two numbers: ");
+    scanf("%lf %lf", &a, &b);
+
+    fa = (float)a;
+    fb = (float)b;
+
+    floatResult = fa + fb;
+    doubleResult = a + b;
+
+    printf("\nSingle Precision Result = %.10e", floatResult);
+    printf("\nDouble Precision Result = %.15e", doubleResult);
+
+    if (floatResult != doubleResult)
+        printf("\n\nPrecision difference detected!");
+
+    if (floatResult == 0.0f && a != 0.0 && b != 0.0)
+        printf("\nPossible underflow in single precision.");
+
+    if (floatResult > FLT_MAX)
+        printf("\nPossible overflow in single precision.");
+
+    printf("\n");
+
+    return 0;
+}
