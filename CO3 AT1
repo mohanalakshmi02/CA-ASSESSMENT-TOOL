@@ -1,0 +1,232 @@
+1.
+  MVI A, 10
+MVI B, 5
+
+MOV C, A
+
+MOV A, C
+ADD B
+MOV D, A
+
+MOV A, C
+SUB B
+MOV E, A
+
+MOV A, C
+ANA B
+MOV H, A
+
+MOV A, C
+ORA B
+MOV L, A
+
+HLT
+2. 
+  MVI A, 10
+MVI B, 20
+
+; SINGLE BUS
+; Transfer first operand
+MOV C, A
+
+; Transfer second operand
+MOV D, B
+
+; ALU operation
+MOV A, C
+ADD D
+
+; Store single-bus result
+MOV E, A
+
+; MULTI BUS
+; Both operands are transferred in parallel
+MOV A, C
+ADD D
+
+; Store multi-bus result
+MOV H, A
+
+HLT
+3.
+  ; 5-STAGE PIPELINE SIMULATION
+; Stages:
+; 1 = Fetch
+; 2 = Decode
+; 3 = Execute
+; 4 = Memory
+; 5 = Write Back
+
+; Number of instructions = 3
+MVI A, 3
+STA 3000H
+
+; Initial pipeline stages
+; B = Instruction 1 stage
+; C = Instruction 2 stage
+; D = Instruction 3 stage
+
+MVI B, 1
+MVI C, 0
+MVI D, 0
+
+; Cycle counter
+MVI E, 0
+
+; -------------------------
+; CYCLE 1
+; I1 = FETCH
+; -------------------------
+INR E
+MOV A, B
+STA 3001H
+
+; -------------------------
+; CYCLE 2
+; I1 = DECODE
+; I2 = FETCH
+; -------------------------
+INR E
+INR B
+MVI C, 1
+MOV A, B
+STA 3002H
+
+; -------------------------
+; CYCLE 3
+; I1 = EXECUTE
+; I2 = DECODE
+; I3 = FETCH
+; -------------------------
+INR E
+INR B
+INR C
+MVI D, 1
+MOV A, B
+STA 3003H
+
+; -------------------------
+; CYCLE 4
+; I1 = MEMORY
+; I2 = EXECUTE
+; I3 = DECODE
+; -------------------------
+INR E
+INR B
+INR C
+INR D
+MOV A, B
+STA 3004H
+
+; -------------------------
+; CYCLE 5
+; I1 = WRITE BACK
+; I2 = MEMORY
+; I3 = EXECUTE
+; -------------------------
+INR E
+INR B
+INR C
+INR D
+MOV A, B
+STA 3005H
+
+; -------------------------
+; CYCLE 6
+; I2 = WRITE BACK
+; I3 = MEMORY
+; -------------------------
+INR E
+INR C
+INR D
+MOV A, C
+STA 3006H
+
+; -------------------------
+; CYCLE 7
+; I3 = WRITE BACK
+; -------------------------
+INR E
+INR D
+MOV A, D
+STA 3007H
+
+; Store total pipelined cycles
+MOV A, E
+STA 3010H
+
+; Non-pipelined execution
+; 3 instructions × 5 stages = 15 cycles
+MVI A, 15
+STA 3011H
+MVI B, 10
+MVI C, 5
+
+MOV A, B
+ADD C
+MOV D, A
+
+MOV A, D
+SUB C
+MOV E, A
+
+MVI H, 1
+MVI L, 1
+
+MOV A, H
+MOV B, L
+
+INR H
+
+MVI A, 0
+CPI 0
+JZ BRANCH
+MVI C, 99
+
+BRANCH: MVI C, 20
+
+MVI H, 1
+MVI L, 1
+MVI B, 1
+
+HLT
+  5.
+  MVI B, 10
+MVI C, 20
+
+; Instruction 1
+MOV A, B
+ADD C
+MOV D, A
+
+; Instruction 2
+MOV A, C
+SUB B
+MOV E, A
+
+; Superscalar
+MVI H, 2
+
+; Out-of-order execution
+MVI L, 1
+
+; Speculative execution
+MVI A, 0
+CPI 0
+JZ TAKEN
+MVI C, 99
+
+TAKEN: MVI C, 20
+
+; SMT - two threads
+MVI B, 2
+
+HLT
+; Speedup = 15 / 7
+; Integer result = 2
+MVI A, 2
+STA 3012H
+
+HLT
+4. 
+  
